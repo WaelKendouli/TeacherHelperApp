@@ -3,10 +3,276 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:StudentsGradeHelper"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Students Grade Helper"
+        Height="640" Width="1080"
+        MinHeight="480" MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F6F8">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Palette -->
+        <SolidColorBrush x:Key="AccentBrush"     Color="#0078D4"/>
+        <SolidColorBrush x:Key="AccentHover"     Color="#106EBE"/>
+        <SolidColorBrush x:Key="SurfaceBrush"    Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="BorderBrush"     Color="#E1E4E8"/>
+        <SolidColorBrush x:Key="TextPrimary"     Color="#1F2328"/>
+        <SolidColorBrush x:Key="TextSecondary"   Color="#57606A"/>
+
+        <!-- Primary button style -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background"
+                                        Value="{StaticResource AccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary (outline) button style -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#F0F2F5"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid header style -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F6F8FA"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <!-- DataGrid cell style -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E8F1FB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Toolbar -->
+            <RowDefinition Height="*"/>
+            <!-- DataGrid -->
+            <RowDefinition Height="Auto"/>
+            <!-- Status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ================= HEADER ================= -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="24,16">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="36" Height="36" CornerRadius="8"
+                        Background="{StaticResource AccentBrush}" Margin="0,0,12,0">
+                    <TextBlock Text="SG" Foreground="White" FontWeight="Bold"
+                               FontSize="16" HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Students Grade Helper"
+                               FontSize="18" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock Text="Import an Excel file to view the list of students"
+                               FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ================= TOOLBAR ================= -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="24,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="📄  Import Excel"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding ImportCommand}"
+                        Margin="0,0,8,0"/>
+
+                <Button Grid.Column="1"
+                        Content="⬇  Export"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ExportCommand}"
+                        IsEnabled="{Binding HasStudents}"/>
+
+                <!-- Selected file path / info -->
+                <TextBlock Grid.Column="2"
+                           Text="{Binding FilePath, TargetNullValue='No file selected'}"
+                           Foreground="{StaticResource TextSecondary}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="16,0,16,0"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <!-- Student count badge -->
+                <Border Grid.Column="3" Background="#EEF2F6"
+                        CornerRadius="12" Padding="12,4" VerticalAlignment="Center">
+                    <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="12">
+                        <Run Text="{Binding StudentCount, Mode=OneWay}"/>
+                        <Run Text=" students"/>
+                    </TextBlock>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================= DATA GRID ================= -->
+        <Border Grid.Row="2" Margin="24" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                CornerRadius="8">
+            <Grid>
+                <DataGrid ItemsSource="{Binding Students}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource BorderBrush}"
+                          HeadersVisibility="Column"
+                          BorderThickness="0"
+                          Background="Transparent"
+                          RowBackground="White"
+                          AlternatingRowBackground="#FAFBFC"
+                          RowHeight="40"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" 
+                                            Binding="{Binding IdentificationNumber}"
+                                            Width="120"/>
+                        <DataGridTextColumn Header="Last Name"
+                                            Binding="{Binding LastName}"
+                                            Width="*"/>
+                        <DataGridTextColumn Header="First Name"
+                                            Binding="{Binding FirstName}"
+                                            Width="*"/>
+                        <DataGridTextColumn Header="Date of Birth"
+                                            Binding="{Binding DateOfBirth, StringFormat=dd/MM/yyyy}"
+                                            Width="130"/>
+                        <DataGridTextColumn Header="Class"
+                                            Binding="{Binding Class.className}"
+                                            Width="110"/>
+                        <DataGridTextColumn Header="Activity Avg"
+                                            Binding="{Binding ActivityEvaluationAvg, StringFormat=N2}"
+                                            Width="110"/>
+                        <DataGridTextColumn Header="Test"
+                                            Binding="{Binding TestMark, StringFormat=N2}"
+                                            Width="80"/>
+                        <DataGridTextColumn Header="Exam"
+                                            Binding="{Binding ExamMark, StringFormat=N2}"
+                                            Width="80"/>
+                        <DataGridTextColumn Header="Estimates"
+                                            Binding="{Binding Estimates}"
+                                            Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Empty-state overlay (visible when Students is empty) -->
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="No students loaded yet"
+                               FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondary}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Click 'Import Excel' to load a file"
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondary}"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Loading overlay -->
+                <Border Background="#80FFFFFF"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================= STATUS BAR ================= -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="24,8">
+            <TextBlock Text="{Binding StatusMessage, TargetNullValue='Ready'}"
+                       FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+        </Border>
     </Grid>
 </Window>
