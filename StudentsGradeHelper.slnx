@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DataModules/DataModules.csproj" />
+  <Project Path="StudentsGradeHelper/StudentsGradeHelper.csproj" />
+</Solution>
