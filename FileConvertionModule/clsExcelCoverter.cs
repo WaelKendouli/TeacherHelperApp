@@ -1,6 +1,6 @@
 ﻿namespace FileConvertionModule
 {
-    public class Class1
+    public class clsExcelCoverter
     {
 
     }
