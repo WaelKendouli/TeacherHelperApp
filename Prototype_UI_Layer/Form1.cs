@@ -18,10 +18,24 @@ namespace Prototype_UI_Layer
             }
             dataGridView1.DataSource = li;
         }
-
+        string _path;
         private void Form1_Load(object sender, EventArgs e)
         {
 
+        }
+
+        public void OnSheetNameSelected(string sheetName)
+        {
+            if (sheetName == "All")
+            {
+                List<Student> students = clsExcelReader.ReadAllSheetsInExcelFile(_path);
+                ShowResult(students);
+            }
+            else
+            {
+                List<Student> s = clsExcelReader.ReadSheet(_path, sheetName);
+                ShowResult(s);
+            }
         }
 
         private void btnExport_Click(object sender, EventArgs e)
@@ -40,10 +54,12 @@ namespace Prototype_UI_Layer
                 string fullPath = openFileDialog.FileName;                  // e.g. C:\Docs\report.pdf
                 string fileNameWithExt = Path.GetFileName(fullPath);        // e.g. report.pdf
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(fullPath); // e.g. report
-                string directoryPath = Path.GetDirectoryName(fullPath);     // e.g. C:\Docs
-
-                List<Student> students = clsExcelReader.ReadAllSheetsInExcelFile(fullPath);
-                ShowResult(students);
+                string directoryPath = Path.GetDirectoryName(fullPath);
+                _path = fullPath;
+                frmSelectSheets frm = new frmSelectSheets(fullPath);
+                frm.SelectedSheet += OnSheetNameSelected;
+                frm.ShowDialog();
+                
             }
         }
     }

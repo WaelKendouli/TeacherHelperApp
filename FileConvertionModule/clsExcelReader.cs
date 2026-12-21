@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
-using FileConvertionModule.Objects;
+using DocumentFormat.OpenXml.Spreadsheet;
 using FileConvertionModule.Helpers;
+using FileConvertionModule.Objects;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,42 +19,55 @@ namespace FileConvertionModule
             return double.TryParse(cell.GetString().Trim(),
                 NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : (double?)null;
         }
-        public static List<Student> ReadSheet(IXLWorksheet ws)
+        public static List<string> GetSheetNames(string fileName)
+        {
+            using (XLWorkbook wb = new XLWorkbook(fileName))
+            {
+                return wb.Worksheets.Where(ws => ws.Name != "Worksheet").Select(ws => ws.Name).ToList();
+            }
+        }
+
+        public static List<Student> ReadSheet(string path , string sheetName)
         {
             try
             {
-                List<Student> results = new List<Student>();
-                // Skip empty/template tabs if needed, or check for the header row
-                var headerCell = ws.CellsUsed().FirstOrDefault(c =>
+                using (XLWorkbook wb = new XLWorkbook(path))
                 {
-                    var text = ArabicFontsHelper.NormalizeArabic(c.GetString());
-                    return text == "matricule"
-                        || text == ArabicFontsHelper.NormalizeArabic("رقم التعريف");
-                });
-
-                if (headerCell == null) return null;
-
-                int headerRow = headerCell.Address.RowNumber;
-                int lastRow = ws.LastRowUsed()?.RowNumber() ?? headerRow;
-
-                for (int row = headerRow + 2; row <= lastRow; row++)
-                {
-                    var matricule = ws.Cell(row, 1).GetString().Trim();
-                    if (string.IsNullOrEmpty(matricule)) continue;
-
-                    results.Add(new Student
+                    IXLWorksheet ws = wb.Worksheet(sheetName);
+                    List<Student> results = new List<Student>();
+                    // Skip empty/template tabs if needed, or check for the header row
+                    var headerCell = ws.CellsUsed().FirstOrDefault(c =>
                     {
-                        Matricule = matricule,
-                        Nom = ws.Cell(row, 2).GetString().Trim(),
-                        Prenom = ws.Cell(row, 3).GetString().Trim(),
-                        DateNaissance = ws.Cell(row, 4).GetString().Trim(),
-                        NoteActivites = ReadNumber(ws.Cell(row, 5)),
-                        NoteDevoir = ReadNumber(ws.Cell(row, 6)),
-                        NoteExamen = ReadNumber(ws.Cell(row, 7)),
-                        Observation = ws.Cell(row, 8).GetString().Trim()
+                        var text = ArabicFontsHelper.NormalizeArabic(c.GetString());
+                        return text == "matricule"
+                            || text == ArabicFontsHelper.NormalizeArabic("رقم التعريف");
                     });
+
+                    if (headerCell == null) return null;
+
+                    int headerRow = headerCell.Address.RowNumber;
+                    int lastRow = ws.LastRowUsed()?.RowNumber() ?? headerRow;
+
+                    for (int row = headerRow + 2; row <= lastRow; row++)
+                    {
+                        var matricule = ws.Cell(row, 1).GetString().Trim();
+                        if (string.IsNullOrEmpty(matricule)) continue;
+
+                        results.Add(new Student
+                        {
+                            Matricule = matricule,
+                            Nom = ws.Cell(row, 2).GetString().Trim(),
+                            Prenom = ws.Cell(row, 3).GetString().Trim(),
+                            DateNaissance = ws.Cell(row, 4).GetString().Trim(),
+                            NoteActivites = ReadNumber(ws.Cell(row, 5)),
+                            NoteDevoir = ReadNumber(ws.Cell(row, 6)),
+                            NoteExamen = ReadNumber(ws.Cell(row, 7)),
+                            Observation = ws.Cell(row, 8).GetString().Trim()
+                        });
+                    }
+                    return results;
                 }
-                return results;
+                
             }
             catch (Exception e)
             {
