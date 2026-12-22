@@ -32,6 +32,8 @@
             btnExport = new Button();
             btnSaveSheet = new Button();
             btnGenerateExcel = new Button();
+            liSheetNames = new ListBox();
+            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -41,8 +43,9 @@
             dataGridView1.Location = new Point(41, 112);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 51;
-            dataGridView1.Size = new Size(1197, 404);
+            dataGridView1.Size = new Size(908, 508);
             dataGridView1.TabIndex = 0;
+            dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
             // 
             // btnExport
             // 
@@ -50,7 +53,7 @@
             btnExport.Name = "btnExport";
             btnExport.Size = new Size(151, 53);
             btnExport.TabIndex = 1;
-            btnExport.Text = "Export";
+            btnExport.Text = "Import";
             btnExport.UseVisualStyleBackColor = true;
             btnExport.Click += btnExport_Click;
             // 
@@ -76,11 +79,32 @@
             btnGenerateExcel.UseVisualStyleBackColor = false;
             btnGenerateExcel.Click += btnGenerateExcel_Click;
             // 
+            // liSheetNames
+            // 
+            liSheetNames.FormattingEnabled = true;
+            liSheetNames.Location = new Point(1004, 191);
+            liSheetNames.Name = "liSheetNames";
+            liSheetNames.Size = new Size(212, 204);
+            liSheetNames.TabIndex = 4;
+            liSheetNames.SelectedIndexChanged += liSheetNames_SelectedIndexChanged;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.Location = new Point(1013, 142);
+            label1.Name = "label1";
+            label1.Size = new Size(126, 28);
+            label1.TabIndex = 5;
+            label1.Text = "Select sheet";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1267, 545);
+            ClientSize = new Size(1267, 632);
+            Controls.Add(label1);
+            Controls.Add(liSheetNames);
             Controls.Add(btnGenerateExcel);
             Controls.Add(btnSaveSheet);
             Controls.Add(btnExport);
@@ -90,6 +114,7 @@
             Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -98,5 +123,7 @@
         private Button btnExport;
         private Button btnSaveSheet;
         private Button btnGenerateExcel;
+        private ListBox liSheetNames;
+        private Label label1;
     }
 }

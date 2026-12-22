@@ -1,5 +1,6 @@
 using FileConvertionModule;
 using FileConvertionModule.Objects;
+using FileConvertionModule.Helpers;
 using System.ComponentModel;
 using static System.Resources.ResXFileRef;
 
@@ -13,18 +14,30 @@ namespace Prototype_UI_Layer
             InitializeComponent();
         }
 
-
+        ObservationHelper obj_helper = new ObservationHelper();
         string _SelectdSheetName = "";
         clsExcelCoverter obj_Converter = new clsExcelCoverter();
+
+        BindingList<Student> _studentsBinding = new BindingList<Student>();
         public void ShowResult(List<Student> li)
         {
             if (li == null)
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-            var _studentsBinding = new BindingList<Student>(li);
+             _studentsBinding = new BindingList<Student>(li);
             dataGridView1.DataSource = _studentsBinding;
         }
+
+        private bool _isUpdatingObservation;
+
+        private static readonly HashSet<string> GradeColumns = new(StringComparer.OrdinalIgnoreCase)
+{
+    nameof(Student.NoteActivites),
+    nameof(Student.NoteDevoir),
+    nameof(Student.NoteExamen)
+};
+
         public List<Student> GetEditedStudents()
         {
             dataGridView1.EndEdit();
@@ -60,7 +73,7 @@ namespace Prototype_UI_Layer
 
         public void OnSheetNameSelected(string sheetName)
         {
-            btnSaveSheet.Enabled = true;
+
             _SelectdSheetName = sheetName;
             if (sheetName == "All")
             {
@@ -92,9 +105,7 @@ namespace Prototype_UI_Layer
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(fullPath); // e.g. report
                 string directoryPath = Path.GetDirectoryName(fullPath);
                 _path = fullPath;
-                frmSelectSheets frm = new frmSelectSheets(fullPath);
-                frm.SelectedSheet += OnSheetNameSelected;
-                frm.ShowDialog();
+                fillSheetList(fullPath);
 
             }
         }
@@ -105,6 +116,11 @@ namespace Prototype_UI_Layer
             {
                 btnGenerateExcel.Enabled = true;
                 MessageBox.Show("Sheet were saved successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                liSheetNames.Items.Remove(_SelectdSheetName);
+                if (liSheetNames.Items.Contains("All") && liSheetNames.Items.Count <= 2)
+                {
+                    liSheetNames.Items.Remove("All");
+                }
             }
             else
             {
@@ -114,6 +130,18 @@ namespace Prototype_UI_Layer
         private void btnSaveSheet_Click(object sender, EventArgs e)
         {
             SaveSheetFile();
+        }
+
+        private void fillSheetList(string path)
+        {
+            liSheetNames.Items.Clear();
+            liSheetNames.Items.Add("All");
+            List<string> list = clsExcelReader.GetSheetNames(path);
+            btnSaveSheet.Enabled = list.Count > 0;
+            foreach (var item in list)
+            {
+                liSheetNames.Items.Add(item);
+            }
         }
 
         private void btnGenerateExcel_Click(object sender, EventArgs e)
@@ -137,6 +165,65 @@ namespace Prototype_UI_Layer
             {
                 MessageBox.Show(error ?? "Export failed.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void liSheetNames_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (liSheetNames.SelectedItem is null)
+                return;
+            if (liSheetNames.SelectedItem is string sheetName)
+            {
+                OnSheetNameSelected(sheetName);
+            }
+        }
+
+        private void _HandleMakingObservations(DataGridViewCellEventArgs e)
+        {
+            if (_isUpdatingObservation || e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            string columnName = dataGridView1.Columns[e.ColumnIndex].Name;
+            if (!GradeColumns.Contains(columnName))
+                return;
+
+            var row = dataGridView1.Rows[e.RowIndex];
+            if (row.IsNewRow || row.DataBoundItem is not Student student)
+                return;
+
+            // Map Student properties to MakeObservation(TestMark, ExamMark, ActivitesMark)
+            double testMark = Convert.ToDouble(student.NoteDevoir);
+            double examMark = Convert.ToDouble(student.NoteExamen);
+            double activitiesMark = Convert.ToDouble(student.NoteActivites);
+
+            string observation = obj_helper.MakeObservation(testMark, examMark, activitiesMark);
+
+            if (string.Equals(student.Observation, observation, StringComparison.Ordinal))
+                return;
+
+            try
+            {
+                _isUpdatingObservation = true;
+                student.Observation = observation;
+
+                if (_studentsBinding != null && e.RowIndex >= 0 && e.RowIndex < _studentsBinding.Count)
+                {
+                    _studentsBinding.ResetItem(e.RowIndex);
+                }
+                else
+                {
+                    dataGridView1.InvalidateRow(e.RowIndex);
+                    dataGridView1.Refresh();
+                }
+            }
+            finally
+            {
+                _isUpdatingObservation = false;
+            }
+        }
+
+        private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            _HandleMakingObservations(e);
         }
     }
 }
