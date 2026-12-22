@@ -31,6 +31,7 @@
             dataGridView1 = new DataGridView();
             btnExport = new Button();
             btnSaveSheet = new Button();
+            btnGenerateExcel = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -63,11 +64,24 @@
             btnSaveSheet.UseVisualStyleBackColor = true;
             btnSaveSheet.Click += btnSaveSheet_Click;
             // 
+            // btnGenerateExcel
+            // 
+            btnGenerateExcel.BackColor = Color.Green;
+            btnGenerateExcel.ForeColor = Color.White;
+            btnGenerateExcel.Location = new Point(434, 26);
+            btnGenerateExcel.Name = "btnGenerateExcel";
+            btnGenerateExcel.Size = new Size(213, 59);
+            btnGenerateExcel.TabIndex = 3;
+            btnGenerateExcel.Text = "GenerateExcelFile";
+            btnGenerateExcel.UseVisualStyleBackColor = false;
+            btnGenerateExcel.Click += btnGenerateExcel_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1267, 545);
+            Controls.Add(btnGenerateExcel);
             Controls.Add(btnSaveSheet);
             Controls.Add(btnExport);
             Controls.Add(dataGridView1);
@@ -83,5 +97,6 @@
         private DataGridView dataGridView1;
         private Button btnExport;
         private Button btnSaveSheet;
+        private Button btnGenerateExcel;
     }
 }

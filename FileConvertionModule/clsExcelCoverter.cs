@@ -128,6 +128,55 @@ namespace FileConvertionModule
                 return null;
             }
     }
+        public bool ExportToFile(string outputPath, out string? errorMessage)
+        {
+            errorMessage = null;
 
-}
+            if (string.IsNullOrWhiteSpace(outputPath))
+            {
+                errorMessage = "Output path is required.";
+                return false;
+            }
+
+            if (this.wb.Worksheets.Count == 0)
+            {
+                errorMessage = "No worksheets have been saved to export.";
+                return false;
+            }
+
+            try
+            {
+                string? directory = Path.GetDirectoryName(outputPath);
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                // Ensure .xlsx extension if missing
+                string finalPath = Path.HasExtension(outputPath)
+                    ? outputPath
+                    : outputPath + ".xlsx";
+
+                this.wb.SaveAs(finalPath);
+                return true;
+            }
+            catch (IOException ex)
+            {
+                errorMessage = $"Could not write the Excel file (it may be open in Excel): {ex.Message}";
+                return false;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"Export failed: {ex.Message}";
+                return false;
+            }
+        }
+
+        public void Reset()
+        {
+            this.wb.Dispose();
+            this.wb = new XLWorkbook();
+            this.hsCheck.Clear();
+        }
+    }
 }

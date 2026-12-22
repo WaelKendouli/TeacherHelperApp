@@ -1,6 +1,7 @@
 using FileConvertionModule;
 using FileConvertionModule.Objects;
 using System.ComponentModel;
+using static System.Resources.ResXFileRef;
 
 
 namespace Prototype_UI_Layer
@@ -12,7 +13,7 @@ namespace Prototype_UI_Layer
             InitializeComponent();
         }
 
-        
+
         string _SelectdSheetName = "";
         clsExcelCoverter obj_Converter = new clsExcelCoverter();
         public void ShowResult(List<Student> li)
@@ -21,7 +22,7 @@ namespace Prototype_UI_Layer
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-          var  _studentsBinding = new BindingList<Student>(li);
+            var _studentsBinding = new BindingList<Student>(li);
             dataGridView1.DataSource = _studentsBinding;
         }
         public List<Student> GetEditedStudents()
@@ -54,6 +55,7 @@ namespace Prototype_UI_Layer
         private void Form1_Load(object sender, EventArgs e)
         {
             btnSaveSheet.Enabled = false;
+            btnGenerateExcel.Enabled = false;
         }
 
         public void OnSheetNameSelected(string sheetName)
@@ -99,8 +101,9 @@ namespace Prototype_UI_Layer
 
         private void SaveSheetFile()
         {
-            if (obj_Converter.SaveWorkSheet(_SelectdSheetName , GetEditedStudents())==true)
+            if (obj_Converter.SaveWorkSheet(_SelectdSheetName, GetEditedStudents()) == true)
             {
+                btnGenerateExcel.Enabled = true;
                 MessageBox.Show("Sheet were saved successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
@@ -111,6 +114,29 @@ namespace Prototype_UI_Layer
         private void btnSaveSheet_Click(object sender, EventArgs e)
         {
             SaveSheetFile();
+        }
+
+        private void btnGenerateExcel_Click(object sender, EventArgs e)
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "Excel Workbook (*.xlsx)|*.xlsx",
+                DefaultExt = "xlsx",
+                FileName = $"{Guid.NewGuid().ToString()}.xlsx"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            if (obj_Converter.ExportToFile(dialog.FileName, out string? error))
+            {
+                MessageBox.Show("Exported successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                obj_Converter.Reset();
+            }
+            else
+            {
+                MessageBox.Show(error ?? "Export failed.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
