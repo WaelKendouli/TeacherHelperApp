@@ -34,6 +34,7 @@
             btnGenerateExcel = new Button();
             liSheetNames = new ListBox();
             label1 = new Label();
+            btnInsertIntoDB = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -84,7 +85,7 @@
             liSheetNames.FormattingEnabled = true;
             liSheetNames.Location = new Point(1004, 191);
             liSheetNames.Name = "liSheetNames";
-            liSheetNames.Size = new Size(212, 204);
+            liSheetNames.Size = new Size(251, 384);
             liSheetNames.TabIndex = 4;
             liSheetNames.SelectedIndexChanged += liSheetNames_SelectedIndexChanged;
             // 
@@ -98,11 +99,25 @@
             label1.TabIndex = 5;
             label1.Text = "Select sheet";
             // 
+            // btnInsertIntoDB
+            // 
+            btnInsertIntoDB.BackColor = Color.FromArgb(0, 0, 192);
+            btnInsertIntoDB.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnInsertIntoDB.ForeColor = Color.White;
+            btnInsertIntoDB.Location = new Point(1004, 14);
+            btnInsertIntoDB.Name = "btnInsertIntoDB";
+            btnInsertIntoDB.Size = new Size(251, 89);
+            btnInsertIntoDB.TabIndex = 6;
+            btnInsertIntoDB.Text = "Insert into Database";
+            btnInsertIntoDB.UseMnemonic = false;
+            btnInsertIntoDB.UseVisualStyleBackColor = false;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1267, 632);
+            Controls.Add(btnInsertIntoDB);
             Controls.Add(label1);
             Controls.Add(liSheetNames);
             Controls.Add(btnGenerateExcel);
@@ -125,5 +140,6 @@
         private Button btnGenerateExcel;
         private ListBox liSheetNames;
         private Label label1;
+        private Button btnInsertIntoDB;
     }
 }
