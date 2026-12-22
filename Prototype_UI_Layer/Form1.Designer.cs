@@ -30,6 +30,7 @@
         {
             dataGridView1 = new DataGridView();
             btnExport = new Button();
+            btnSaveSheet = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -52,11 +53,22 @@
             btnExport.UseVisualStyleBackColor = true;
             btnExport.Click += btnExport_Click;
             // 
+            // btnSaveSheet
+            // 
+            btnSaveSheet.Location = new Point(249, 28);
+            btnSaveSheet.Name = "btnSaveSheet";
+            btnSaveSheet.Size = new Size(131, 57);
+            btnSaveSheet.TabIndex = 2;
+            btnSaveSheet.Text = "Save sheet";
+            btnSaveSheet.UseVisualStyleBackColor = true;
+            btnSaveSheet.Click += btnSaveSheet_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1267, 545);
+            Controls.Add(btnSaveSheet);
             Controls.Add(btnExport);
             Controls.Add(dataGridView1);
             Name = "Form1";
@@ -70,5 +82,6 @@
 
         private DataGridView dataGridView1;
         private Button btnExport;
+        private Button btnSaveSheet;
     }
 }

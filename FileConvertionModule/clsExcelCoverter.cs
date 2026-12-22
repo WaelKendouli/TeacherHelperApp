@@ -1,7 +1,133 @@
-﻿namespace FileConvertionModule
+﻿using FileConvertionModule.Objects;
+using ClosedXML;
+using ClosedXML.Excel;
+namespace FileConvertionModule
 {
     public class clsExcelCoverter
     {
+        private XLWorkbook wb = new XLWorkbook();
+        HashSet<string> hsCheck = new HashSet<string>();
+        public clsExcelCoverter()
+        {
+           
+        }
 
+        private static void SetNullableScore(IXLCell cell, double? score)
+        {
+            if (score.HasValue)
+            {
+                cell.Value = score.Value;
+                cell.Style.NumberFormat.Format = "0.00";
+            }
+        }
+        private static string SanitizeSheetName(XLWorkbook workbook, string desiredName)
+        {
+            string cleaned = string.IsNullOrWhiteSpace(desiredName) ? "Sheet" : desiredName.Trim();
+
+            // Excel forbids: \ / ? * : [ ]
+            char[] invalidChars = ['\\', '/', '?', '*', ':', '[', ']'];
+            foreach (char c in invalidChars)
+                cleaned = cleaned.Replace(c, '_');
+
+            if (cleaned.Length > 31)
+                cleaned = cleaned[..31];
+
+            string candidate = cleaned;
+            int counter = 1;
+            while (workbook.Worksheets.Any(w =>
+                string.Equals(w.Name, candidate, StringComparison.OrdinalIgnoreCase)))
+            {
+                string suffix = $"_{counter++}";
+                int maxLen = Math.Max(1, 31 - suffix.Length);
+                candidate = cleaned[..Math.Min(cleaned.Length, maxLen)] + suffix;
+            }
+
+            return candidate;
+        }
+
+        public bool SaveWorkSheet(string sheetName, List<Student> data)
+        {
+            try
+            {
+                if (hsCheck.Add(sheetName) == false)
+                {
+                    throw new Exception("Repaeted sheetnames are not allowed");
+                }
+                if (GenerateWorkSheet(sheetName, data) != null)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception e)
+            {
+                return false;
+            }
+        }
+
+        private IXLWorksheet GenerateWorkSheet( string sheetName, List<Student> data)
+    {
+            try
+            {
+                string safeName = SanitizeSheetName(this.wb, sheetName);
+                IXLWorksheet ws = this.wb.Worksheets.Add(safeName);
+
+                // Match the original Arabic sheet direction (right-to-left)
+                ws.RightToLeft = true;
+
+                string[] headers =
+                [
+                    "رقم التعريف",
+        "اللقب",
+        "الاسم",
+        "تاريخ الميلاد",
+        "معدل تقويم النشاطات / 20",
+        "الفرض / 20",
+        "الإختبار / 20",
+        "التقديرات"
+                ];
+
+                for (int col = 0; col < headers.Length; col++)
+                {
+                    var cell = ws.Cell(1, col + 1);
+                    cell.Value = headers[col];
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                }
+
+                int row = 2;
+                foreach (Student student in data ?? [])
+                {
+                    ws.Cell(row, 1).Value = student.Matricule ?? string.Empty;
+                    ws.Cell(row, 2).Value = student.Nom ?? string.Empty;
+                    ws.Cell(row, 3).Value = student.Prenom ?? string.Empty;
+                    ws.Cell(row, 4).Value = student.DateNaissance ?? string.Empty;
+
+                    SetNullableScore(ws.Cell(row, 5), student.NoteActivites);
+                    SetNullableScore(ws.Cell(row, 6), student.NoteDevoir);
+                    SetNullableScore(ws.Cell(row, 7), student.NoteExamen);
+
+                    ws.Cell(row, 8).Value = student.Observation ?? string.Empty;
+                    row++;
+                }
+
+                if (row > 2)
+                {
+                    var tableRange = ws.Range(1, 1, row - 1, headers.Length);
+                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    tableRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                }
+
+                ws.SheetView.FreezeRows(1);
+                ws.Columns().AdjustToContents();
+
+                return ws;
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
     }
+
+}
 }

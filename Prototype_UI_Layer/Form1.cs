@@ -1,5 +1,6 @@
 using FileConvertionModule;
 using FileConvertionModule.Objects;
+using System.ComponentModel;
 
 
 namespace Prototype_UI_Layer
@@ -10,22 +11,55 @@ namespace Prototype_UI_Layer
         {
             InitializeComponent();
         }
+
+        
+        string _SelectdSheetName = "";
+        clsExcelCoverter obj_Converter = new clsExcelCoverter();
         public void ShowResult(List<Student> li)
         {
             if (li == null)
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-            dataGridView1.DataSource = li;
+          var  _studentsBinding = new BindingList<Student>(li);
+            dataGridView1.DataSource = _studentsBinding;
         }
+        public List<Student> GetEditedStudents()
+        {
+            dataGridView1.EndEdit();
+            dataGridView1.CommitEdit(DataGridViewDataErrorContexts.Commit);
+
+
+            var result = new List<Student>();
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow) continue;
+                if (row.DataBoundItem is Student s)
+                    result.Add(CloneStudent(s));
+            }
+            return result;
+        }
+
+        private static Student CloneStudent(Student s) => new(
+    s.Matricule,
+    s.Nom,
+    s.Prenom,
+    s.DateNaissance,
+    s.NoteActivites,
+    s.NoteDevoir,
+    s.NoteExamen,
+    s.Observation
+);
         string _path;
         private void Form1_Load(object sender, EventArgs e)
         {
-
+            btnSaveSheet.Enabled = false;
         }
 
         public void OnSheetNameSelected(string sheetName)
         {
+            btnSaveSheet.Enabled = true;
+            _SelectdSheetName = sheetName;
             if (sheetName == "All")
             {
                 List<Student> students = clsExcelReader.ReadAllSheetsInExcelFile(_path);
@@ -40,7 +74,7 @@ namespace Prototype_UI_Layer
 
         private void btnExport_Click(object sender, EventArgs e)
         {
-           
+
             using OpenFileDialog openFileDialog = new OpenFileDialog
             {
                 Title = "اختر ملف اكسل",
@@ -59,8 +93,24 @@ namespace Prototype_UI_Layer
                 frmSelectSheets frm = new frmSelectSheets(fullPath);
                 frm.SelectedSheet += OnSheetNameSelected;
                 frm.ShowDialog();
-                
+
             }
+        }
+
+        private void SaveSheetFile()
+        {
+            if (obj_Converter.SaveWorkSheet(_SelectdSheetName , GetEditedStudents())==true)
+            {
+                MessageBox.Show("Sheet were saved successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show("Sheet saving failed", "failure", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        private void btnSaveSheet_Click(object sender, EventArgs e)
+        {
+            SaveSheetFile();
         }
     }
 }

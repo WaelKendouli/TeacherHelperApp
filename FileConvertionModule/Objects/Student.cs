@@ -15,6 +15,25 @@ namespace FileConvertionModule.Objects
         public double? NoteExamen { get; set; }
         public string Observation { get; set; }
 
+        public Student(
+        string matricule,
+        string nom,
+        string prenom,
+        string dateNaissance,
+        double? noteActivites = null,
+        double? noteDevoir = null,
+        double? noteExamen = null,
+        string observation = "")
+        {
+            Matricule = matricule;
+            Nom = nom;
+            Prenom = prenom;
+            DateNaissance = dateNaissance;
+            NoteActivites = noteActivites;
+            NoteDevoir = noteDevoir;
+            NoteExamen = noteExamen;
+            Observation = observation;
+        }
 
         public Student()
         {
