@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="RAEDME.md" />
   </Folder>
+  <Project Path="BackendTestingConsole/BackendTestingConsole.csproj" Id="ee1a1954-6a27-4028-81e6-39c3579d5bde" />
   <Project Path="DataModules/DataModules.csproj" />
   <Project Path="FileConvertionModule/FileConvertionModule.csproj" Id="e97dab6c-9dd5-4b88-968d-0101f896cfdf" />
   <Project Path="Prototype_UI_Layer/Prototype_UI_Layer.csproj" Id="4fd23984-e586-42ca-8542-111a544acac6" />
