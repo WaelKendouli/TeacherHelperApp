@@ -25,7 +25,7 @@ namespace Prototype_UI_Layer
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-             _studentsBinding = new BindingList<Student>(li);
+            _studentsBinding = new BindingList<Student>(li);
             dataGridView1.DataSource = _studentsBinding;
         }
 
@@ -224,6 +224,13 @@ namespace Prototype_UI_Layer
         private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             _HandleMakingObservations(e);
+        }
+
+        private void btnInsertIntoDB_Click(object sender, EventArgs e)
+        {
+            List<Student> students = clsExcelReader.ReadSheet(_path, _SelectdSheetName);
+            frmSaveSheetToDataBase frm = new frmSaveSheetToDataBase(students);
+            frm.ShowDialog();
         }
     }
 }

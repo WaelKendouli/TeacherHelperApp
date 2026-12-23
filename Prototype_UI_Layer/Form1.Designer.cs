@@ -104,13 +104,14 @@
             btnInsertIntoDB.BackColor = Color.FromArgb(0, 0, 192);
             btnInsertIntoDB.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnInsertIntoDB.ForeColor = Color.White;
-            btnInsertIntoDB.Location = new Point(1004, 14);
+            btnInsertIntoDB.Location = new Point(936, 14);
             btnInsertIntoDB.Name = "btnInsertIntoDB";
-            btnInsertIntoDB.Size = new Size(251, 89);
+            btnInsertIntoDB.Size = new Size(319, 89);
             btnInsertIntoDB.TabIndex = 6;
-            btnInsertIntoDB.Text = "Insert into Database";
+            btnInsertIntoDB.Text = "Insert this sheet into Database";
             btnInsertIntoDB.UseMnemonic = false;
             btnInsertIntoDB.UseVisualStyleBackColor = false;
+            btnInsertIntoDB.Click += btnInsertIntoDB_Click;
             // 
             // Form1
             // 
