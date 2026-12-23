@@ -10,7 +10,7 @@ namespace FileConvertionModule.Modules
     public class StudentModule
     {
         public static bool InsertStudentToClass(
-    List<FileConvertionModule.Objects.Student> students,
+    List<FileConvertionModule.Objects.obj_Student> students,
     string className,
     string level = "")
         {
@@ -70,5 +70,36 @@ namespace FileConvertionModule.Modules
                 return false;
             }
         }
+
+        public static List<Student> GetListOfStudnetsByClassName(string className)
+        {
+            using var dbContext = DbContextTools.OpenDbContetx();
+            
+            try
+            {
+                if (string.IsNullOrEmpty(className))
+                 {
+                    throw new Exception("class name shouldn't be null");                
+                 }
+
+
+                var queryResult = dbContext.Students.Where(s => s.Class.ClassName == className).ToList();
+                if (queryResult == null)
+                  {
+                    throw new Exception("Retriving student failed");                  
+                  }
+                return queryResult;
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+            finally {
+                DbContextTools.CloseDbContext(dbContext);
+            }
+        }
+
     }
+
+
 }

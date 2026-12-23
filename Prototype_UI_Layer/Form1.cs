@@ -3,6 +3,8 @@ using FileConvertionModule.Objects;
 using FileConvertionModule.Helpers;
 using System.ComponentModel;
 using static System.Resources.ResXFileRef;
+using FileConvertionModule.Modules;
+using DataModules.Data;
 
 
 namespace Prototype_UI_Layer
@@ -18,43 +20,52 @@ namespace Prototype_UI_Layer
         string _SelectdSheetName = "";
         clsExcelCoverter obj_Converter = new clsExcelCoverter();
 
-        BindingList<Student> _studentsBinding = new BindingList<Student>();
+        BindingList<obj_Student> _studentsBinding = new BindingList<obj_Student>();
+        public void ShowResult(List<obj_Student> li)
+        {
+            if (li == null)
+            {
+                throw new Exception("Something wrong happend at the exporting process");
+            }
+            _studentsBinding = new BindingList<obj_Student>(li);
+            dataGridView1.DataSource = _studentsBinding;
+        }
+
         public void ShowResult(List<Student> li)
         {
             if (li == null)
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-            _studentsBinding = new BindingList<Student>(li);
+          var  _studentsBinding = new BindingList<Student>(li);
             dataGridView1.DataSource = _studentsBinding;
         }
-
         private bool _isUpdatingObservation;
 
         private static readonly HashSet<string> GradeColumns = new(StringComparer.OrdinalIgnoreCase)
 {
-    nameof(Student.NoteActivites),
-    nameof(Student.NoteDevoir),
-    nameof(Student.NoteExamen)
+    nameof(obj_Student.NoteActivites),
+    nameof(obj_Student.NoteDevoir),
+    nameof(obj_Student.NoteExamen)
 };
 
-        public List<Student> GetEditedStudents()
+        public List<obj_Student> GetEditedStudents()
         {
             dataGridView1.EndEdit();
             dataGridView1.CommitEdit(DataGridViewDataErrorContexts.Commit);
 
 
-            var result = new List<Student>();
+            var result = new List<obj_Student>();
             foreach (DataGridViewRow row in dataGridView1.Rows)
             {
                 if (row.IsNewRow) continue;
-                if (row.DataBoundItem is Student s)
+                if (row.DataBoundItem is obj_Student s)
                     result.Add(CloneStudent(s));
             }
             return result;
         }
 
-        private static Student CloneStudent(Student s) => new(
+        private static obj_Student CloneStudent(obj_Student s) => new(
     s.Matricule,
     s.Nom,
     s.Prenom,
@@ -77,12 +88,12 @@ namespace Prototype_UI_Layer
             _SelectdSheetName = sheetName;
             if (sheetName == "All")
             {
-                List<Student> students = clsExcelReader.ReadAllSheetsInExcelFile(_path);
+                List<obj_Student> students = clsExcelReader.ReadAllSheetsInExcelFile(_path);
                 ShowResult(students);
             }
             else
             {
-                List<Student> s = clsExcelReader.ReadSheet(_path, sheetName);
+                List<obj_Student> s = clsExcelReader.ReadSheet(_path, sheetName);
                 ShowResult(s);
             }
         }
@@ -187,7 +198,7 @@ namespace Prototype_UI_Layer
                 return;
 
             var row = dataGridView1.Rows[e.RowIndex];
-            if (row.IsNewRow || row.DataBoundItem is not Student student)
+            if (row.IsNewRow || row.DataBoundItem is not obj_Student student)
                 return;
 
             // Map Student properties to MakeObservation(TestMark, ExamMark, ActivitesMark)
@@ -228,8 +239,20 @@ namespace Prototype_UI_Layer
 
         private void btnInsertIntoDB_Click(object sender, EventArgs e)
         {
-            List<Student> students = clsExcelReader.ReadSheet(_path, _SelectdSheetName);
-            frmSaveSheetToDataBase frm = new frmSaveSheetToDataBase(students);
+           
+        }
+
+        public void OnClassNameSelected(string ClassName)
+        {
+         List<Student> students = StudentModule.GetListOfStudnetsByClassName(ClassName);
+            
+            ShowResult(students);
+        }
+
+        private void btnImportFromDataBase_Click(object sender, EventArgs e)
+        {
+            frmSelectClass frm = new frmSelectClass();
+            frm.OnClassSelected += OnClassNameSelected;
             frm.ShowDialog();
         }
     }

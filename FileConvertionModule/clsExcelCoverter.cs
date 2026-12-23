@@ -1,6 +1,7 @@
 ﻿using FileConvertionModule.Objects;
 using ClosedXML;
 using ClosedXML.Excel;
+using DataModules.Data;
 namespace FileConvertionModule
 {
     public class clsExcelCoverter
@@ -45,7 +46,7 @@ namespace FileConvertionModule
             return candidate;
         }
 
-        public bool SaveWorkSheet(string sheetName, List<Student> data)
+        public bool SaveWorkSheet(string sheetName, List<obj_Student> data)
         {
             try
             {
@@ -63,8 +64,14 @@ namespace FileConvertionModule
                 return false;
             }
         }
-
-        private IXLWorksheet GenerateWorkSheet( string sheetName, List<Student> data)
+        /// <summary>
+        /// this function geneerates a work sheet and saves it to the output file .
+        /// </summary>
+        ///
+        /// <param name="sheetName"></param>
+        /// <param name="data">List<obj_Student> is for imported files which were imorted and editid this function attach sheets to the out put file on the fly</param>
+        /// <returns>IXLWorksheet</returns>
+        private IXLWorksheet GenerateWorkSheet( string sheetName, List<obj_Student> data)
     {
             try
             {
@@ -96,7 +103,7 @@ namespace FileConvertionModule
                 }
 
                 int row = 2;
-                foreach (Student student in data ?? [])
+                foreach (obj_Student student in data ?? [])
                 {
                     ws.Cell(row, 1).Value = student.Matricule ?? string.Empty;
                     ws.Cell(row, 2).Value = student.Nom ?? string.Empty;
@@ -128,6 +135,80 @@ namespace FileConvertionModule
                 return null;
             }
     }
+
+        /// <summary>
+        /// this function generates an excel sheet and saves it to the output file .
+        /// </summary>
+        /// 
+        /// <param name="sheetName"></param>
+        /// <param name="data">List<Student> is for imported data from the database this function attach sheets to the out put file on the fly</param>
+        /// <returns>IXLWorksheet</returns>
+        private IXLWorksheet GenerateWorkSheet(string sheetName, List<Student> data)
+        {
+            try
+            {
+                string safeName = SanitizeSheetName(this.wb, sheetName);
+                IXLWorksheet ws = this.wb.Worksheets.Add(safeName);
+
+                // Match the original Arabic sheet direction (right-to-left)
+                ws.RightToLeft = true;
+
+                string[] headers =
+                [
+                    "رقم التعريف",
+        "اللقب",
+        "الاسم",
+        "تاريخ الميلاد",
+        "معدل تقويم النشاطات / 20",
+        "الفرض / 20",
+        "الإختبار / 20",
+        "التقديرات"
+                ];
+
+                for (int col = 0; col < headers.Length; col++)
+                {
+                    var cell = ws.Cell(1, col + 1);
+                    cell.Value = headers[col];
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                }
+
+                int row = 2;
+                foreach (var student in data ?? [])
+                {
+                    ws.Cell(row, 1).Value = student.IdentificationNumber ?? string.Empty;
+                    ws.Cell(row, 2).Value = student.FirstName ?? string.Empty;
+                    ws.Cell(row, 3).Value = student.LastName ?? string.Empty;
+                    ws.Cell(row, 4).Value = student.DateOfBirth.ToShortDateString() ?? string.Empty;
+
+                    SetNullableScore(ws.Cell(row, 5), student.ActivityEvaluationAvg);
+                    SetNullableScore(ws.Cell(row, 6), student.TestMark);
+                    SetNullableScore(ws.Cell(row, 7), student.ExamMark);
+
+                    ws.Cell(row, 8).Value = student.Estimates ?? string.Empty;
+                    row++;
+                }
+
+                if (row > 2)
+                {
+                    var tableRange = ws.Range(1, 1, row - 1, headers.Length);
+                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    tableRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                }
+
+                ws.SheetView.FreezeRows(1);
+                ws.Columns().AdjustToContents();
+
+                return ws;
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+        }
+
+
         public bool ExportToFile(string outputPath, out string? errorMessage)
         {
             errorMessage = null;
@@ -171,6 +252,9 @@ namespace FileConvertionModule
                 return false;
             }
         }
+
+
+
 
         public void Reset()
         {

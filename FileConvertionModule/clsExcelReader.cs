@@ -27,14 +27,14 @@ namespace FileConvertionModule
             }
         }
 
-        public static List<Student> ReadSheet(string path , string sheetName)
+        public static List<obj_Student> ReadSheet(string path , string sheetName)
         {
             try
             {
                 using (XLWorkbook wb = new XLWorkbook(path))
                 {
                     IXLWorksheet ws = wb.Worksheet(sheetName);
-                    List<Student> results = new List<Student>();
+                    List<obj_Student> results = new List<obj_Student>();
                     // Skip empty/template tabs if needed, or check for the header row
                     var headerCell = ws.CellsUsed().FirstOrDefault(c =>
                     {
@@ -53,7 +53,7 @@ namespace FileConvertionModule
                         var matricule = ws.Cell(row, 1).GetString().Trim();
                         if (string.IsNullOrEmpty(matricule)) continue;
 
-                        results.Add(new Student
+                        results.Add(new obj_Student
                         {
                             Matricule = matricule,
                             Nom = ws.Cell(row, 2).GetString().Trim(),
@@ -75,10 +75,10 @@ namespace FileConvertionModule
             }
         }
 
-        public static List<Student> ReadAllSheetsInExcelFile(string filePath)
+        public static List<obj_Student> ReadAllSheetsInExcelFile(string filePath)
         {
             try {
-                var results = new List<Student>();
+                var results = new List<obj_Student>();
                 using var workbook = new XLWorkbook(filePath);
 
                 foreach (var ws in workbook.Worksheets)
@@ -101,7 +101,7 @@ namespace FileConvertionModule
                         var matricule = ws.Cell(row, 1).GetString().Trim();
                         if (string.IsNullOrEmpty(matricule)) continue;
 
-                        results.Add(new Student
+                        results.Add(new obj_Student
                         {
                             Matricule = matricule,
                             Nom = ws.Cell(row, 2).GetString().Trim(),
