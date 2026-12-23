@@ -99,6 +99,62 @@ namespace FileConvertionModule.Modules
             }
         }
 
+        public static bool UpdateStudnet(obj_Student student)
+        {
+            if (student == null || string.IsNullOrWhiteSpace(student.Matricule))
+                return false;
+
+            var dbContext = DbContextTools.OpenDbContetx();
+
+            try
+            {
+                var s = dbContext.Students
+                    .FirstOrDefault(x => x.IdentificationNumber == student.Matricule);
+
+                if (s == null)
+                    return false;
+
+                s.IdentificationNumber = student.Matricule;
+
+                if (student.Nom != null)
+                    s.LastName = student.Nom;
+
+                if (student.Prenom != null)
+                    s.FirstName = student.Prenom;
+
+                if (!string.IsNullOrWhiteSpace(student.DateNaissance) &&
+                    DateTime.TryParse(
+                        student.DateNaissance,
+                        CultureInfo.CurrentCulture,
+                        DateTimeStyles.None,
+                        out DateTime parsedDob))
+                {
+                    s.DateOfBirth = parsedDob;
+                }
+
+                if (student.NoteActivites.HasValue)
+                    s.ActivityEvaluationAvg = student.NoteActivites.Value;
+
+                if (student.NoteDevoir.HasValue)
+                    s.TestMark = student.NoteDevoir.Value;
+
+                if (student.NoteExamen.HasValue)
+                    s.ExamMark = student.NoteExamen.Value;
+
+                s.Estimates = student.Observation;
+
+                return dbContext.SaveChanges() > 0;
+            }
+            catch (Exception)
+            {
+                // Log e if you have a logger
+                return false;
+            }
+            finally
+            {
+                DbContextTools.CloseDbContext(dbContext);
+            }
+        }
     }
 
 
