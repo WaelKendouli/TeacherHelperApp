@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 namespace Prototype_UI_Layer
 {
-    public partial class TestForm : Form
+    public partial class FrmDataBase : Form
     {
-        public TestForm()
+        public FrmDataBase()
         {
             InitializeComponent();
         }

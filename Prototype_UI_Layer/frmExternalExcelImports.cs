@@ -9,9 +9,9 @@ using DataModules.Data;
 
 namespace Prototype_UI_Layer
 {
-    public partial class Form1 : Form
+    public partial class frmExternalExcelImports : Form
     {
-        public Form1()
+        public frmExternalExcelImports()
         {
             InitializeComponent();
         }
@@ -154,8 +154,7 @@ namespace Prototype_UI_Layer
                 liSheetNames.Items.Add(item);
             }
         }
-
-        private void btnGenerateExcel_Click(object sender, EventArgs e)
+        private void GenerateExcel()
         {
             using var dialog = new SaveFileDialog
             {
@@ -176,6 +175,10 @@ namespace Prototype_UI_Layer
             {
                 MessageBox.Show(error ?? "Export failed.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        private void btnGenerateExcel_Click(object sender, EventArgs e)
+        {
+            GenerateExcel();
         }
 
         private void liSheetNames_SelectedIndexChanged(object sender, EventArgs e)
@@ -235,21 +238,9 @@ namespace Prototype_UI_Layer
         private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             _HandleMakingObservations(e);
-            var selectedStudent = GetSelectedStudent();
-            if (StudentModule.UpdateStudnet(selectedStudent))
-            {
-                MessageBox.Show("Updated successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-             {
-                MessageBox.Show("Update failed", "fail", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
 
-        private void btnInsertIntoDB_Click(object sender, EventArgs e)
-        {
-           
-        }
+        
 
         public void OnClassNameSelected(string ClassName)
         {
@@ -330,9 +321,7 @@ namespace Prototype_UI_Layer
 
         private void btnImportFromDataBase_Click(object sender, EventArgs e)
         {
-            frmSelectClass frm = new frmSelectClass();
-            frm.OnClassSelected += OnClassNameSelected;
-            frm.ShowDialog();
+            
         }
     }
 }
