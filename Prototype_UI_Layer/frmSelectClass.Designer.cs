@@ -67,7 +67,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 167);
+            ClientSize = new Size(800, 231);
             Controls.Add(cbItems);
             Controls.Add(btnSaveToDataBase);
             Controls.Add(label1);

@@ -235,6 +235,15 @@ namespace Prototype_UI_Layer
         private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             _HandleMakingObservations(e);
+            var selectedStudent = GetSelectedStudent();
+            if (StudentModule.UpdateStudnet(selectedStudent))
+            {
+                MessageBox.Show("Updated successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+             {
+                MessageBox.Show("Update failed", "fail", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnInsertIntoDB_Click(object sender, EventArgs e)
@@ -245,9 +254,79 @@ namespace Prototype_UI_Layer
         public void OnClassNameSelected(string ClassName)
         {
          List<Student> students = StudentModule.GetListOfStudnetsByClassName(ClassName);
-            
-            ShowResult(students);
+            List<obj_Student> s = new List<obj_Student>();
+            foreach (var i in students)
+                        {
+                var st = new obj_Student
+                {
+                    Matricule = i.IdentificationNumber,
+                    NoteDevoir = i.TestMark,
+                    NoteActivites = i.ActivityEvaluationAvg,
+                    NoteExamen = i.ExamMark,
+                    DateNaissance = i.DateOfBirth.ToShortDateString(),
+                    Observation = i.Estimates ,
+                    Prenom = i.FirstName ,
+                    Nom = i.LastName
+                };
+                s.Add(st);
+                        }
+            ShowResult(s);
         }
+
+        private obj_Student? GetSelectedStudent()
+        {
+            DataGridViewRow? row = dataGridView1.CurrentRow;
+            if (row == null || row.IsNewRow)
+                return null;
+
+            // 1. Already an obj_Student -> return a clone (matches your GetEditedStudents pattern)
+            if (row.DataBoundItem is obj_Student objStudent)
+                return CloneStudent(objStudent);
+
+            // 2. Bound to a DB Student -> map to obj_Student
+            if (row.DataBoundItem is Student dbStudent)
+            {
+                return new obj_Student
+                {
+                    Matricule = dbStudent.IdentificationNumber,
+                    Nom = dbStudent.LastName,
+                    Prenom = dbStudent.FirstName,
+                    DateNaissance = dbStudent.DateOfBirth.ToShortDateString(),
+                    NoteActivites = dbStudent.ActivityEvaluationAvg,
+                    NoteDevoir = dbStudent.TestMark,
+                    NoteExamen = dbStudent.ExamMark,
+                    Observation = dbStudent.Estimates
+                };
+            }
+
+            // 3. Fallback: read from grid cells (safe if DataSource is unbound/DataTable)
+            string GetCell(string propOrName)
+            {
+                DataGridViewColumn? col = dataGridView1.Columns
+                    .Cast<DataGridViewColumn>()
+                    .FirstOrDefault(c =>
+                        string.Equals(c.Name, propOrName, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(c.DataPropertyName, propOrName, StringComparison.OrdinalIgnoreCase));
+
+                return col == null ? string.Empty : row.Cells[col.Index].Value?.ToString() ?? string.Empty;
+            }
+
+            static double ParseDouble(string value) =>
+                double.TryParse(value, out double d) ? d : 0d;
+
+            return new obj_Student
+            {
+                Matricule = GetCell(nameof(obj_Student.Matricule)),
+                Nom = GetCell(nameof(obj_Student.Nom)),
+                Prenom = GetCell(nameof(obj_Student.Prenom)),
+                DateNaissance = GetCell(nameof(obj_Student.DateNaissance)),
+                NoteActivites = ParseDouble(GetCell(nameof(obj_Student.NoteActivites))),
+                NoteDevoir = ParseDouble(GetCell(nameof(obj_Student.NoteDevoir))),
+                NoteExamen = ParseDouble(GetCell(nameof(obj_Student.NoteExamen))),
+                Observation = GetCell(nameof(obj_Student.Observation))
+            };
+        }
+
 
         private void btnImportFromDataBase_Click(object sender, EventArgs e)
         {
