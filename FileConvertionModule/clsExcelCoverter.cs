@@ -1,7 +1,8 @@
-﻿using FileConvertionModule.Objects;
-using ClosedXML;
+﻿using ClosedXML;
 using ClosedXML.Excel;
 using DataModules.Data;
+using FileConvertionModule.Modules;
+using FileConvertionModule.Objects;
 namespace FileConvertionModule
 {
     public class clsExcelCoverter
@@ -71,8 +72,8 @@ namespace FileConvertionModule
         /// <param name="sheetName"></param>
         /// <param name="data">List<obj_Student> is for imported files which were imorted and editid this function attach sheets to the out put file on the fly</param>
         /// <returns>IXLWorksheet</returns>
-        private IXLWorksheet GenerateWorkSheet( string sheetName, List<obj_Student> data)
-    {
+        private IXLWorksheet GenerateWorkSheet(string sheetName, List<obj_Student> data)
+        {
             try
             {
                 string safeName = SanitizeSheetName(this.wb, sheetName);
@@ -84,25 +85,83 @@ namespace FileConvertionModule
                 string[] headers =
                 [
                     "رقم التعريف",
-        "اللقب",
-        "الاسم",
-        "تاريخ الميلاد",
-        "معدل تقويم النشاطات / 20",
-        "الفرض / 20",
-        "الإختبار / 20",
-        "التقديرات"
+            "اللقب",
+            "الاسم",
+            "تاريخ الميلاد",
+            "معدل تقويم النشاطات / 20",
+            "الفرض / 20",
+            "الإختبار / 20",
+            "التقديرات"
                 ];
 
-                for (int col = 0; col < headers.Length; col++)
+                int totalCols = headers.Length;
+
+                // 1. Fetch metadata via EF
+                EductionalMetaDatum meta = MetaDataModule.GetEduationalMetaData();
+                if (meta==null)
+                                {
+                    throw new Exception("Metadata is null");     
+                                }
+
+                string wilaya = meta?.Wilaya ?? string.Empty;
+                string institution = meta?.InstutionName ?? string.Empty;
+                string semester = meta?.Semester ?? string.Empty;
+                string year = meta?.Year ?? string.Empty;
+                string subject = meta?.Subject ?? string.Empty;
+
+                // 2. Write metadata rows (Rows 1 to 5)
+                // Row 1: Republic header
+                var r1 = ws.Range(1, 1, 1, totalCols).Merge();
+                r1.Value = "الجمهورية الجزائرية الديمقراطية الشعبية";
+                r1.Style.Font.Bold = true;
+                r1.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                r1.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Row 2: Ministry header (with gray fill matching screenshot)
+                var r2 = ws.Range(2, 1, 2, totalCols).Merge();
+                r2.Value = "وزارة التربية الوطنية";
+                r2.Style.Font.Bold = true;
+                r2.Style.Fill.BackgroundColor = XLColor.LightGray; // remove if that was only row selection
+                r2.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                r2.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Row 3: Directorate of Education
+                var r3 = ws.Range(3, 1, 3, totalCols).Merge();
+                r3.Value = $"مديرية التربية لولاية {wilaya}";
+                r3.Style.Font.Bold = true;
+                r3.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                r3.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Row 4: Institution name (aligned to the right edge in RTL)
+                var r4 = ws.Range(4, 1, 4, totalCols).Merge();
+                r4.Value = institution;
+                r4.Style.Font.Bold = true;
+                r4.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                r4.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Row 5: Document info line
+                var r5 = ws.Range(5, 1, 5, totalCols).Merge();
+                r5.Value = $"وثيقة حجز النقاط  الخاصة بـ: {semester}    السنة الدراسية : {year}    الفوج التربوي :     مادة : {subject}";
+                r5.Style.Font.Bold = true;
+                r5.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                r5.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Optional: adjust row heights slightly for cleaner spacing
+                ws.Rows(1, 5).Height = 24;
+
+                // 3. Write table headers starting at Row 6
+                int headerRow = 6;
+                for (int col = 0; col < totalCols; col++)
                 {
-                    var cell = ws.Cell(1, col + 1);
+                    var cell = ws.Cell(headerRow, col + 1);
                     cell.Value = headers[col];
                     cell.Style.Font.Bold = true;
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 }
 
-                int row = 2;
+                // 4. Write student data starting at Row 7
+                int row = headerRow + 1;
                 foreach (obj_Student student in data ?? [])
                 {
                     ws.Cell(row, 1).Value = student.Matricule ?? string.Empty;
@@ -118,14 +177,16 @@ namespace FileConvertionModule
                     row++;
                 }
 
-                if (row > 2)
+                // 5. Apply borders only to the data table (from headerRow down)
+                if (row > headerRow + 1)
                 {
-                    var tableRange = ws.Range(1, 1, row - 1, headers.Length);
+                    var tableRange = ws.Range(headerRow, 1, row - 1, totalCols);
                     tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     tableRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                 }
 
-                ws.SheetView.FreezeRows(1);
+                // 6. Freeze metadata + table header rows
+                ws.SheetView.FreezeRows(headerRow);
                 ws.Columns().AdjustToContents();
 
                 return ws;
@@ -134,8 +195,7 @@ namespace FileConvertionModule
             {
                 return null;
             }
-    }
-
+        }
         /// <summary>
         /// this function generates an excel sheet and saves it to the output file .
         /// </summary>
