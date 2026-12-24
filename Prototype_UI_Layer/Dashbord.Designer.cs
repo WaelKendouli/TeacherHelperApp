@@ -74,6 +74,7 @@
             btnUpdateGeneralInfo.Size = new Size(586, 76);
             btnUpdateGeneralInfo.TabIndex = 3;
             btnUpdateGeneralInfo.Text = "التعديل على المعلومات العامة";
+            btnUpdateGeneralInfo.Click += btnUpdateGeneralInfo_Click;
             // 
             // TestForm
             // 

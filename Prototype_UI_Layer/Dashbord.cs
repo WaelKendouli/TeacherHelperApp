@@ -26,5 +26,11 @@ namespace Prototype_UI_Layer
             FrmDataBase frm = new FrmDataBase();
             frm.ShowDialog();
         }
+
+        private void btnUpdateGeneralInfo_Click(object sender, EventArgs e)
+        {
+            frmEditMetaData frm = new frmEditMetaData();
+            frm.ShowDialog();
+        }
     }
 }
