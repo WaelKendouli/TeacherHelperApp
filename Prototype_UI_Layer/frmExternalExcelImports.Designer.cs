@@ -39,7 +39,7 @@
             groupBox1 = new GroupBox();
             hyperlinkLabel1 = new AntdUI.HyperlinkLabel();
             button1 = new AntdUI.Button();
-            button2 = new AntdUI.Button();
+            btnSaveSheetToDatabase = new AntdUI.Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             groupBox1.SuspendLayout();
             hyperlinkLabel1.SuspendLayout();
@@ -143,22 +143,23 @@
             button1.TabIndex = 0;
             button1.Text = "button1";
             // 
-            // button2
+            // btnSaveSheetToDatabase
             // 
-            button2.Enabled = false;
-            button2.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            button2.Location = new Point(41, 58);
-            button2.Name = "button2";
-            button2.Size = new Size(232, 51);
-            button2.TabIndex = 10;
-            button2.Text = "حفظ الى قاعدة البيانات";
+            btnSaveSheetToDatabase.Enabled = false;
+            btnSaveSheetToDatabase.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnSaveSheetToDatabase.Location = new Point(41, 58);
+            btnSaveSheetToDatabase.Name = "btnSaveSheetToDatabase";
+            btnSaveSheetToDatabase.Size = new Size(232, 51);
+            btnSaveSheetToDatabase.TabIndex = 10;
+            btnSaveSheetToDatabase.Text = "حفظ الى قاعدة البيانات";
+            btnSaveSheetToDatabase.Click += btnSaveSheetToDatabase_Click;
             // 
             // frmExternalExcelImports
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1357, 751);
-            Controls.Add(button2);
+            Controls.Add(btnSaveSheetToDatabase);
             Controls.Add(hyperlinkLabel1);
             Controls.Add(groupBox1);
             Controls.Add(btnGenerateExcel);
@@ -188,6 +189,6 @@
         private GroupBox groupBox1;
         private AntdUI.HyperlinkLabel hyperlinkLabel1;
         private AntdUI.Button button1;
-        private AntdUI.Button button2;
+        private AntdUI.Button btnSaveSheetToDatabase;
     }
 }

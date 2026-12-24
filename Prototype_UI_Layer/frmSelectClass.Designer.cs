@@ -30,14 +30,14 @@
         {
             label1 = new Label();
             btnSaveToDataBase = new Button();
-            cbItems = new ComboBox();
+            txtInput = new AntdUI.Input();
             SuspendLayout();
             // 
             // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label1.Location = new Point(12, 76);
+            label1.Location = new Point(23, 31);
             label1.Name = "label1";
             label1.Size = new Size(168, 31);
             label1.TabIndex = 1;
@@ -45,7 +45,7 @@
             // 
             // btnSaveToDataBase
             // 
-            btnSaveToDataBase.Location = new Point(570, 76);
+            btnSaveToDataBase.Location = new Point(537, 18);
             btnSaveToDataBase.Name = "btnSaveToDataBase";
             btnSaveToDataBase.Size = new Size(218, 64);
             btnSaveToDataBase.TabIndex = 2;
@@ -53,24 +53,23 @@
             btnSaveToDataBase.UseVisualStyleBackColor = true;
             btnSaveToDataBase.Click += btnSaveToDataBase_Click;
             // 
-            // cbItems
+            // txtInput
             // 
-            cbItems.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbItems.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            cbItems.FormattingEnabled = true;
-            cbItems.Location = new Point(209, 76);
-            cbItems.Name = "cbItems";
-            cbItems.Size = new Size(318, 36);
-            cbItems.TabIndex = 3;
+            txtInput.Location = new Point(221, 13);
+            txtInput.Name = "txtInput";
+            txtInput.Size = new Size(279, 59);
+            txtInput.TabIndex = 5;
             // 
             // frmSelectClass
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 231);
-            Controls.Add(cbItems);
+            ClientSize = new Size(800, 113);
+            Controls.Add(txtInput);
             Controls.Add(btnSaveToDataBase);
             Controls.Add(label1);
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "frmSelectClass";
             Text = "frmSaveSheetToDataBase";
             Load += frmSaveSheetToDataBase_Load;
@@ -81,6 +80,6 @@
         #endregion
         private Label label1;
         private Button btnSaveToDataBase;
-        private ComboBox cbItems;
+        private AntdUI.Input txtInput;
     }
 }

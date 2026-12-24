@@ -22,7 +22,7 @@ namespace Prototype_UI_Layer
             InitializeComponent();
            
         }
-
+        HashSet<string> hClassNames = new HashSet<string>();
        
         private void frmSaveSheetToDataBase_Load(object sender, EventArgs e)
         {
@@ -32,7 +32,7 @@ namespace Prototype_UI_Layer
                 List<string> list = context.Classes.AsNoTracking().Select(s => s.ClassName).ToList();
                 foreach (var item in list)
                                 {
-                    cbItems.Items.Add(item); 
+                            hClassNames.Add(item);
                                 }
             }
             catch (Exception ex)
@@ -46,11 +46,14 @@ namespace Prototype_UI_Layer
 
         private void btnSaveToDataBase_Click(object sender, EventArgs e)
         {
-            if (cbItems.SelectedItem is string Name)
-                       {
-                OnClassSelected?.Invoke(Name);
+            if ( hClassNames.Add(txtInput.Text) == false)
+                  {
+                MessageBox.Show("اسم القسم موجود من قبل من فضلك اختر اسم غير موجود في قاعدة البيانات", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+              }
+                        OnClassSelected?.Invoke(txtInput.Text);
                 this.Close();
-                       }
+                
         }
     }
 }

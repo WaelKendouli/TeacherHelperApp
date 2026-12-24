@@ -84,7 +84,7 @@ namespace Prototype_UI_Layer
 
         public void OnSheetNameSelected(string sheetName)
         {
-
+            btnSaveSheetToDatabase.Enabled = true;
             _SelectdSheetName = sheetName;
             if (sheetName == "All")
             {
@@ -240,28 +240,24 @@ namespace Prototype_UI_Layer
             _HandleMakingObservations(e);
         }
 
+        public void InsertSheetIntoDatabase(string ClassName , List<obj_Student> studnet)
+        {
+            if (StudentModule.InsertStudentToClass(studnet , ClassName)==false)
+                        {
+                MessageBox.Show("فشل حفظ بيانات التلاميذ", "failure", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+            }
+            else
+                        {
+                MessageBox.Show("ام حفظ بيانات التلاميذ بنجاح", "failure", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
 
         public void OnClassNameSelected(string ClassName)
         {
-            List<Student> students = StudentModule.GetListOfStudnetsByClassName(ClassName);
-            List<obj_Student> s = new List<obj_Student>();
-            foreach (var i in students)
-            {
-                var st = new obj_Student
-                {
-                    Matricule = i.IdentificationNumber,
-                    NoteDevoir = i.TestMark,
-                    NoteActivites = i.ActivityEvaluationAvg,
-                    NoteExamen = i.ExamMark,
-                    DateNaissance = i.DateOfBirth.ToShortDateString(),
-                    Observation = i.Estimates,
-                    Prenom = i.FirstName,
-                    Nom = i.LastName
-                };
-                s.Add(st);
-            }
-            ShowResult(s);
+
+            List<obj_Student> s = GetEditedStudents();
+            InsertSheetIntoDatabase(ClassName, s);
         }
 
         private obj_Student? GetSelectedStudent()
@@ -319,14 +315,19 @@ namespace Prototype_UI_Layer
         }
 
 
-        private void btnImportFromDataBase_Click(object sender, EventArgs e)
-        {
 
-        }
 
         private void hyperlinkLabel1_LinkClicked(object sender, AntdUI.HyperlinkLabel.LinkClickedEventArgs e)
         {
 
+        }
+
+
+        private void btnSaveSheetToDatabase_Click(object sender, EventArgs e)
+        {
+            frmSelectClass frm = new frmSelectClass();
+            frm.OnClassSelected += OnClassNameSelected;
+            frm.ShowDialog();
         }
     }
 }

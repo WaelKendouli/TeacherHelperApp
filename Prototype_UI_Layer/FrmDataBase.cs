@@ -26,7 +26,7 @@ namespace Prototype_UI_Layer
 
         BindingList<obj_Student> _studentsBinding = new BindingList<obj_Student>();
 
-        List<obj_Student> liCurrentData = new List<obj_Student>();
+        
 
         private static readonly HashSet<string> GradeColumns = new(StringComparer.OrdinalIgnoreCase)
 {
@@ -97,7 +97,7 @@ namespace Prototype_UI_Layer
 
             if (obj_Converter.ExportToFile(dialog.FileName, out string? error))
             {
-                MessageBox.Show("Exported successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("تم حفظ الملف بنجاح.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 obj_Converter.Reset();
             }
             else
@@ -143,7 +143,7 @@ namespace Prototype_UI_Layer
                     };
                     s.Add(st);
                 }
-                liCurrentData = s;
+               
                 ShowResult(s);
             }
         }
