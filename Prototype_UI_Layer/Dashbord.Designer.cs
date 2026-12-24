@@ -64,6 +64,7 @@
             btnDatabaseDashboard.Size = new Size(586, 70);
             btnDatabaseDashboard.TabIndex = 2;
             btnDatabaseDashboard.Text = "توليد ملف من قاعدة البايانات";
+            btnDatabaseDashboard.Click += btnDatabaseDashboard_Click;
             // 
             // btnUpdateGeneralInfo
             // 

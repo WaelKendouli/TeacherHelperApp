@@ -20,5 +20,11 @@ namespace Prototype_UI_Layer
             frmExternalExcelImports frm = new frmExternalExcelImports();
             frm.ShowDialog();
         }
+
+        private void btnDatabaseDashboard_Click(object sender, EventArgs e)
+        {
+            FrmDataBase frm = new FrmDataBase();
+            frm.ShowDialog();
+        }
     }
 }

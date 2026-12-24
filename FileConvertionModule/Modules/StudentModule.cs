@@ -83,7 +83,7 @@ namespace FileConvertionModule.Modules
                  }
 
 
-                var queryResult = dbContext.Students.Where(s => s.Class.ClassName == className).ToList();
+                var queryResult = dbContext.Students.Where(s => s.Class.ClassName == className).AsNoTracking().ToList();
                 if (queryResult == null)
                   {
                     throw new Exception("Retriving student failed");                  

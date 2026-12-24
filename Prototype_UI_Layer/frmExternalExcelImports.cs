@@ -37,7 +37,7 @@ namespace Prototype_UI_Layer
             {
                 throw new Exception("Something wrong happend at the exporting process");
             }
-          var  _studentsBinding = new BindingList<Student>(li);
+            var _studentsBinding = new BindingList<Student>(li);
             dataGridView1.DataSource = _studentsBinding;
         }
         private bool _isUpdatingObservation;
@@ -240,14 +240,14 @@ namespace Prototype_UI_Layer
             _HandleMakingObservations(e);
         }
 
-        
+
 
         public void OnClassNameSelected(string ClassName)
         {
-         List<Student> students = StudentModule.GetListOfStudnetsByClassName(ClassName);
+            List<Student> students = StudentModule.GetListOfStudnetsByClassName(ClassName);
             List<obj_Student> s = new List<obj_Student>();
             foreach (var i in students)
-                        {
+            {
                 var st = new obj_Student
                 {
                     Matricule = i.IdentificationNumber,
@@ -255,12 +255,12 @@ namespace Prototype_UI_Layer
                     NoteActivites = i.ActivityEvaluationAvg,
                     NoteExamen = i.ExamMark,
                     DateNaissance = i.DateOfBirth.ToShortDateString(),
-                    Observation = i.Estimates ,
-                    Prenom = i.FirstName ,
+                    Observation = i.Estimates,
+                    Prenom = i.FirstName,
                     Nom = i.LastName
                 };
                 s.Add(st);
-                        }
+            }
             ShowResult(s);
         }
 
@@ -321,7 +321,12 @@ namespace Prototype_UI_Layer
 
         private void btnImportFromDataBase_Click(object sender, EventArgs e)
         {
-            
+
+        }
+
+        private void hyperlinkLabel1_LinkClicked(object sender, AntdUI.HyperlinkLabel.LinkClickedEventArgs e)
+        {
+
         }
     }
 }

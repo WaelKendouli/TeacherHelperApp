@@ -28,8 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
-            AntdUI.HyperlinkLabel.LinkAppearance linkAppearance5 = new AntdUI.HyperlinkLabel.LinkAppearance();
-            AntdUI.HyperlinkLabel.LinkAppearance linkAppearance6 = new AntdUI.HyperlinkLabel.LinkAppearance();
+            AntdUI.HyperlinkLabel.LinkAppearance linkAppearance1 = new AntdUI.HyperlinkLabel.LinkAppearance();
+            AntdUI.HyperlinkLabel.LinkAppearance linkAppearance2 = new AntdUI.HyperlinkLabel.LinkAppearance();
             dataGridView1 = new DataGridView();
             btnExport = new Button();
             btnSaveSheet = new Button();
@@ -126,13 +126,14 @@
             // 
             hyperlinkLabel1.Controls.Add(button1);
             hyperlinkLabel1.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            hyperlinkLabel1.HoverStyle = linkAppearance5;
+            hyperlinkLabel1.HoverStyle = linkAppearance1;
             hyperlinkLabel1.Location = new Point(305, 6);
             hyperlinkLabel1.Name = "hyperlinkLabel1";
-            hyperlinkLabel1.NormalStyle = linkAppearance6;
+            hyperlinkLabel1.NormalStyle = linkAppearance2;
             hyperlinkLabel1.Size = new Size(351, 79);
             hyperlinkLabel1.TabIndex = 9;
             hyperlinkLabel1.Text = "الرجاء عدم فتح الملف الذي تريد استخدامه في برنامج الاكسل حتى انتهاء حفظ البيانات هنا";
+            hyperlinkLabel1.LinkClicked += hyperlinkLabel1_LinkClicked;
             // 
             // button1
             // 
